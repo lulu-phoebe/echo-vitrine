@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090b">
+<title>窗边小站 · 3D 展柜</title>
+<meta name="description" content="三周：把窗边书桌做成一个可以拖动、推近、并随滚动改变光线的三维展柜。">
+<style>
+  :root { --ink: #e8eef4; --dim: rgba(232,238,244,.55); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #08090b; color: var(--ink); }
+  body {
+    font-family: "Songti SC", "STZhongsong", "SimSun", serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #stage { position: fixed; inset: 0; display: block; }
+  .spacer { height: 220vh; }
+
+  /* 装载层 */
+  #boot {
+    position: fixed; inset: 0; z-index: 30;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #08090b;
+    transition: opacity .8s ease, visibility .8s;
+  }
+  #boot.done { opacity: 0; visibility: hidden; }
+  #boot .k { font-size: 13px; letter-spacing: .32em; color: var(--dim); }
+  #boot .bar { margin-top: 18px; width: 220px; height: 1px; background: rgba(255,255,255,.14); overflow: hidden; }
+  #boot .bar i { display: block; height: 100%; width: 0%; background: var(--ink); transition: width .25s ease; }
+  #boot .pct { margin-top: 12px; font-size: 11px; letter-spacing: .18em; color: var(--dim); font-variant-numeric: tabular-nums; }
+
+  /* 文字层 */
+  .ui { position: fixed; z-index: 10; pointer-events: none; }
+  .corner-tl { top: 27px; left: 30px; }
+  .corner-tr { top: 27px; right: 30px; text-align: right; }
+  .corner-bl { left: 30px; bottom: 30px; }
+  .corner-br { right: 30px; bottom: 30px; text-align: right; }
+  .tiny { font-size: 10.5px; letter-spacing: .16em; color: var(--dim); line-height: 1.9; }
+  h1 { margin: 0; font-size: 15px; font-weight: 400; letter-spacing: .34em; }
+
+  /* 滚动叙述的两段文字 */
+  .act {
+    position: fixed; left: 30px; bottom: 96px; z-index: 10;
+    max-width: 60vw; pointer-events: none;
+    transition: opacity .35s linear;
+  }
+  .act p { margin: 0; font-size: clamp(15px, 2.1vw, 24px); line-height: 1.75; letter-spacing: .06em; }
+  .act .en { margin-top: 10px; font-size: 10.5px; letter-spacing: .22em; color: var(--dim); font-family: Georgia, serif; }
+
+  #hint {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    z-index: 12; font-size: 11px; letter-spacing: .2em; color: var(--dim);
+    pointer-events: none; transition: opacity .6s;
+  }
+  @media (max-width: 620px) {
+    .corner-tl, .corner-bl { left: 18px; }
+    .corner-tr, .corner-br { right: 18px; }
+    .corner-tl, .corner-tr { top: 18px; }
+    .corner-bl, .corner-br { bottom: 18px; }
+    .act { left: 18px; bottom: 86px; max-width: 78vw; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div class="spacer"></div>
+
+<div id="boot">
+  <div class="k">装 载 展 品</div>
+  <div class="bar"><i id="bootbar"></i></div>
+  <div class="pct" id="bootpct">0%</div>
+</div>
+
+<div class="ui corner-tl"><h1>窗 边 小 站</h1></div>
+<div class="ui corner-tr tiny">第 3 周 · Three.js<br>3D 数字展柜</div>
+
+<div class="act" id="act1">
+  <p>一张桌子，摆着一个下午。</p>
+  <div class="en">A DESK THAT KEPT ONE AFTERNOON.</div>
+</div>
+<div class="act" id="act2" style="opacity:0">
+  <p>光移过去的时候，房间就换了一次呼吸。</p>
+  <div class="en">WHEN THE LIGHT MOVES, THE ROOM TAKES ANOTHER BREATH.</div>
+</div>
+
+<div class="ui corner-bl tiny">拖拽旋转 · 滚轮推近 · 向下滚动改变光线</div>
+<div class="ui corner-br tiny">施俊妍 · 数字媒体艺术 · 2026</div>
+<div id="hint">SCROLL</div>
+
+<script type="importmap">
+{ "imports": { "three": "./three.module.js" } }
+</script>
+<script type="module" src="./stage.js"></script>
+</body>
+</html>
