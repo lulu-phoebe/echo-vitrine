@@ -66,7 +66,7 @@ const floorMat = new THREE.MeshStandardMaterial({
 });
 const floor = new THREE.Mesh(floorGeo, floorMat);
 floor.rotation.x = -Math.PI / 2;
-floor.position.y = -0.001;
+floor.position.y = -0.331;
 floor.receiveShadow = true;
 stage.add(floor);
 
@@ -75,7 +75,7 @@ const ringMat = new THREE.MeshBasicMaterial({ color: 0x6f8aa3, transparent: true
 const ring = new THREE.Mesh(ringGeo, ringMat);
 ring.rotation.x = -Math.PI / 2;
 ring.position.y = 0.02;
-stage.add(ring);
+
 
 /* ---------------- 载入模型 ---------------- */
 
@@ -119,7 +119,20 @@ loader.load(
     holder.add(model);
 
     fitRadius = Math.max(6.4, (box2.max.y - box2.min.y) * 2.6);
-    ring.scale.setScalar(Math.max(0.6, (box2.max.x - box2.min.x) * 0.62 / 2.4));
+    const width = box2.max.x - box2.min.x + 0.58;
+    const depth = box2.max.z - box2.min.z + 0.72;
+    const layers = [
+      { width: width + 0.12, depth: depth + 0.12, height: 0.10, y: -0.28, color: 0x777f92 },
+      { width, depth, height: 0.24, y: -0.11, color: 0xddd3c7 }
+    ];
+    for (const layer of layers) {
+      const geometry = new THREE.BoxGeometry(layer.width, layer.height, layer.depth);
+      const material = new THREE.MeshStandardMaterial({ color: layer.color, roughness: 0.78 });
+      const base = new THREE.Mesh(geometry, material);
+      base.position.y = layer.y;
+      base.castShadow = base.receiveShadow = true;
+      stage.add(base);
+    }
 
     bootPct.textContent = '100%';
     boot.classList.add('done');
@@ -143,7 +156,7 @@ loader.load(
 
 /* ---------------- 轨道控制（手写，不引 OrbitControls） ---------------- */
 
-const HOME = { theta: -0.13, phi: 1.32, radius: 6.35 };
+const HOME = { theta: -0.16, phi: 1.28, radius: 7.15 };
 const state = {
   ...HOME,
   targetRadius: HOME.radius,
@@ -228,7 +241,6 @@ const clock = new THREE.Clock();
 
 function tick() {
   const dt = Math.min(0.05, clock.getDelta());
-  const t = clock.elapsedTime;
 
 
   // 惯性
@@ -239,7 +251,7 @@ function tick() {
 
   const push = 1 - 0.43 * progress;
   const portraitFit = Math.max(1, 1.25 / camera.aspect);
-  target.set(0.08 * progress, 1.38 - 0.40 * progress, 0.42 * progress);
+  target.set(0.08 * progress, 1.12 - 0.11 * progress, 0.42 * progress);
   state.radius += (state.targetRadius * push * portraitFit - state.radius) * Math.min(1, dt * 5);
 
   const sp = Math.sin(state.phi);
@@ -249,10 +261,6 @@ function tick() {
     target.z + state.radius * sp * Math.cos(state.theta)
   );
   camera.lookAt(target);
-
-  if (holder) {
-    holder.position.y = Math.sin(t * 0.6) * 0.012;
-  }
 
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
