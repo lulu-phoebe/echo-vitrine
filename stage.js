@@ -103,7 +103,14 @@ loader.load(
     const c2 = new THREE.Vector3();
     box2.getCenter(c2);
     model.position.sub(c2);
-    model.position.y += (box2.max.y - box2.min.y) * 0.5 + 0.02;
+    model.updateMatrixWorld(true);
+    const visibleBounds = new THREE.Box3();
+    model.traverseVisible((mesh) => {
+      if (!mesh.isMesh) return;
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      visibleBounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld));
+    });
+    if (!visibleBounds.isEmpty()) model.position.y += 0.009 - visibleBounds.min.y;
 
     holder.add(model);
 
