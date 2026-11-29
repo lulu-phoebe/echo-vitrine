@@ -20,7 +20,7 @@ renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.18;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -32,7 +32,7 @@ const camera = new THREE.PerspectiveCamera(33, window.innerWidth / window.innerH
 
 /* ---------------- 灯光：冷 → 暖 两套 ---------------- */
 
-const key = new THREE.DirectionalLight(0xdfeaff, 2.6);
+const key = new THREE.DirectionalLight(0xdfeaff, 3.2);
 key.position.set(4.2, 6.5, 4.0);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
@@ -53,7 +53,7 @@ const rim = new THREE.DirectionalLight(0xffffff, 0.0);
 rim.position.set(0, 2.4, -7);
 scene.add(rim);
 
-scene.add(new THREE.HemisphereLight(0x243040, 0x05060a, 0.55));
+scene.add(new THREE.HemisphereLight(0x2b3a4c, 0x0a0c10, 0.78));
 
 /* ---------------- 展台 ---------------- */
 
@@ -185,6 +185,18 @@ canvas.addEventListener('wheel', (e) => {
 
 canvas.style.cursor = 'grab';
 
+/* R：回正视角（截图、演示前按一下） */
+const HOME = { theta: Math.PI * 0.17, phi: Math.PI * 0.44, radius: 7.6 };
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'r' || e.key === 'R') {
+    state.theta = HOME.theta;
+    state.phi = HOME.phi;
+    state.targetRadius = HOME.radius;
+    state.vTheta = 0;
+    state.vPhi = 0;
+  }
+});
+
 /* ---------------- 滚动叙述 ---------------- */
 
 let progress = 0;
@@ -195,8 +207,8 @@ function updateProgress() {
   progress = forceP !== null ? THREE.MathUtils.clamp(parseFloat(forceP) || 0, 0, 1) : THREE.MathUtils.clamp(window.scrollY / max, 0, 1);
   const ease = progress < 0.5 ? 0 : Math.min(1, (progress - 0.5) / 0.35);
 
-  key.intensity = 2.6 - 0.9 * ease;
-  fill.intensity = 0.85 - 0.45 * ease;
+  key.intensity = 3.2 - 1.1 * ease;
+  fill.intensity = 1.15 - 0.55 * ease;
   warm.intensity = 13.5 * ease;
   rim.intensity = 1.15 * ease;
   key.color.lerpColors(new THREE.Color(0xdfeaff), new THREE.Color(0xffd2a8), ease);
