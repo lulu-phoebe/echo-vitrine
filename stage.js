@@ -25,15 +25,15 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x08090b);
-scene.fog = new THREE.Fog(0x08090b, 12, 26);
+scene.background = new THREE.Color(0x141726);
+scene.fog = new THREE.Fog(0x141726, 12, 26);
 
 const camera = new THREE.PerspectiveCamera(33, window.innerWidth / window.innerHeight, 0.1, 120);
 
 /* ---------------- 灯光：冷 → 暖 两套 ---------------- */
 
-const key = new THREE.DirectionalLight(0xdfeaff, 3.2);
-key.position.set(4.2, 6.5, 4.0);
+const key = new THREE.DirectionalLight(0xcbd8ff, 2.6);
+key.position.set(-3.8, 6.5, 4.8);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
 key.shadow.camera.near = 1;
@@ -41,19 +41,19 @@ key.shadow.camera.far = 30;
 key.shadow.bias = -0.0008;
 scene.add(key);
 
-const fill = new THREE.DirectionalLight(0x9fb6cc, 0.85);
-fill.position.set(-5, 3.2, -3.4);
+const fill = new THREE.DirectionalLight(0xb9adf0, 1.0);
+fill.position.set(4.5, 3.2, 4.0);
 scene.add(fill);
 
-const warm = new THREE.PointLight(0xffb877, 0.0, 26, 2);
-warm.position.set(-3.6, 2.6, 3.2);
+const warm = new THREE.PointLight(0xffc38f, 5.0, 26, 2);
+warm.position.set(1.8, 2.45, 1.35);
 scene.add(warm);
 
 const rim = new THREE.DirectionalLight(0xffffff, 0.0);
 rim.position.set(0, 2.4, -7);
 scene.add(rim);
 
-scene.add(new THREE.HemisphereLight(0x2b3a4c, 0x0a0c10, 0.78));
+scene.add(new THREE.HemisphereLight(0x818aa8, 0x3c3448, 0.9));
 
 /* ---------------- 展台 ---------------- */
 
@@ -62,7 +62,7 @@ scene.add(stage);
 
 const floorGeo = new THREE.CircleGeometry(9, 64);
 const floorMat = new THREE.MeshStandardMaterial({
-  color: 0x0d1013, roughness: 0.92, metalness: 0.05
+  color: 0x171b2a, roughness: 0.92, metalness: 0.05
 });
 const floor = new THREE.Mesh(floorGeo, floorMat);
 floor.rotation.x = -Math.PI / 2;
@@ -121,12 +121,13 @@ loader.load(
     fitRadius = Math.max(6.4, (box2.max.y - box2.min.y) * 2.6);
     ring.scale.setScalar(Math.max(0.6, (box2.max.x - box2.min.x) * 0.62 / 2.4));
 
+    bootPct.textContent = '100%';
     boot.classList.add('done');
     document.body.classList.add('ready');
   },
   (evt) => {
     if (evt.total) {
-      const p = Math.round((evt.loaded / evt.total) * 100);
+      const p = Math.min(99, Math.round((evt.loaded / evt.total) * 100));
       bootBar.style.width = p + '%';
       bootPct.textContent = p + '%';
     } else {
@@ -142,11 +143,10 @@ loader.load(
 
 /* ---------------- 轨道控制（手写，不引 OrbitControls） ---------------- */
 
+const HOME = { theta: -0.13, phi: 1.32, radius: 6.35 };
 const state = {
-  theta: Math.PI * 0.17,
-  phi: Math.PI * 0.44,
-  radius: 7.6,
-  targetRadius: 7.6,
+  ...HOME,
+  targetRadius: HOME.radius,
   vTheta: 0,
   vPhi: 0
 };
@@ -154,7 +154,7 @@ const target = new THREE.Vector3(0, 1.15, 0);
 
 let dragging = false;
 let lastX = 0, lastY = 0;
-let idle = 0;
+
 
 canvas.addEventListener('pointerdown', (e) => {
   dragging = true;
@@ -170,7 +170,6 @@ canvas.addEventListener('pointermove', (e) => {
   state.theta -= dx * 0.0052;
   state.phi = THREE.MathUtils.clamp(state.phi - dy * 0.0042, 0.28, Math.PI * 0.52);
   state.vTheta = -dx * 0.0009;
-  idle = 0;
 });
 const endDrag = () => {
   dragging = false;
@@ -181,6 +180,7 @@ canvas.addEventListener('pointercancel', endDrag);
 canvas.addEventListener('pointerleave', endDrag);
 
 canvas.addEventListener('wheel', (e) => {
+  if (!e.shiftKey) return;
   e.preventDefault();
   state.targetRadius = THREE.MathUtils.clamp(state.targetRadius + e.deltaY * 0.0045, fitRadius * 0.62, fitRadius * 1.5);
 }, { passive: false });
@@ -188,7 +188,6 @@ canvas.addEventListener('wheel', (e) => {
 canvas.style.cursor = 'grab';
 
 /* R：回正视角（截图、演示前按一下） */
-const HOME = { theta: Math.PI * 0.17, phi: Math.PI * 0.44, radius: 7.6 };
 window.addEventListener('keydown', (e) => {
   if (e.key === 'r' || e.key === 'R') {
     state.theta = HOME.theta;
@@ -207,20 +206,19 @@ const forceP = new URLSearchParams(location.search).get('p');
 function updateProgress() {
   const max = Math.max(1, document.body.scrollHeight - window.innerHeight);
   progress = forceP !== null ? THREE.MathUtils.clamp(parseFloat(forceP) || 0, 0, 1) : THREE.MathUtils.clamp(window.scrollY / max, 0, 1);
-  const ease = progress < 0.5 ? 0 : Math.min(1, (progress - 0.5) / 0.35);
+  const ease = THREE.MathUtils.smoothstep(progress, 0.06, 0.9);
 
-  key.intensity = 3.2 - 1.1 * ease;
-  fill.intensity = 1.15 - 0.55 * ease;
-  warm.intensity = 13.5 * ease;
+  key.intensity = 2.6 - 0.75 * ease;
+  fill.intensity = 1.02 - 0.22 * ease;
+  warm.intensity = 5 + 8.5 * ease;
   rim.intensity = 1.15 * ease;
-  key.color.lerpColors(new THREE.Color(0xdfeaff), new THREE.Color(0xffd2a8), ease);
-  ringMat.opacity = 0.28 + 0.42 * ease;
+  key.color.lerpColors(new THREE.Color(0xcbd8ff), new THREE.Color(0xe9d9fa), ease);
+  ringMat.opacity = 0.18 + 0.15 * ease;
   ringMat.color.lerpColors(new THREE.Color(0x6f8aa3), new THREE.Color(0xd8a06a), ease);
 
   act1.style.opacity = String(Math.max(0, 1 - progress * 2.4));
   act2.style.opacity = String(ease);
   hint.style.opacity = String(Math.max(0, 1 - progress * 3));
-  document.getElementById('hint').style.opacity = String(Math.max(0, 1 - progress * 3));
 }
 window.addEventListener('scroll', updateProgress, { passive: true });
 
@@ -232,17 +230,17 @@ function tick() {
   const dt = Math.min(0.05, clock.getDelta());
   const t = clock.elapsedTime;
 
-  idle += dt;
 
   // 惯性
   if (!dragging) {
     state.theta += state.vTheta;
     state.vTheta *= 0.94;
-    if (idle > 2.6 && model) state.theta += dt * 0.055;
   }
 
-  const push = 1 - 0.16 * progress;
-  state.radius += (state.targetRadius * push - state.radius) * Math.min(1, dt * 5);
+  const push = 1 - 0.19 * progress;
+  const portraitFit = Math.max(1, 1.25 / camera.aspect);
+  target.set(0.21 * progress, 1.38 - 0.12 * progress, 0.36 * progress);
+  state.radius += (state.targetRadius * push * portraitFit - state.radius) * Math.min(1, dt * 5);
 
   const sp = Math.sin(state.phi);
   camera.position.set(
