@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08090b">
+<meta name="theme-color" content="#f8f8fb">
 <title>窗边小站 · 3D 展柜</title>
 <meta name="description" content="三周：把窗边书桌做成一个可以拖动、推近、并随滚动改变光线的三维展柜。">
 <style>
-  :root { --ink: #e8eef4; --dim: rgba(232,238,244,.55); }
+  :root { --ink: #222c40; --dim: rgba(34,44,64,.78); }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: #08090b; color: var(--ink); }
+  html, body { margin: 0; background: #f8f8fb; color: var(--ink); }
   body {
     font-family: "Songti SC", "STZhongsong", "SimSun", serif;
     -webkit-tap-highlight-color: transparent;
@@ -21,12 +21,12 @@
   #boot {
     position: fixed; inset: 0; z-index: 30;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: #08090b;
+    background: #f8f8fb;
     transition: opacity .8s ease, visibility .8s;
   }
   #boot.done { opacity: 0; visibility: hidden; }
   #boot .k { font-size: 13px; letter-spacing: .32em; color: var(--dim); }
-  #boot .bar { margin-top: 18px; width: 220px; height: 1px; background: rgba(255,255,255,.14); overflow: hidden; }
+  #boot .bar { margin-top: 18px; width: 220px; height: 1px; background: rgba(34,44,64,.16); overflow: hidden; }
   #boot .bar i { display: block; height: 100%; width: 0%; background: var(--ink); transition: width .25s ease; }
   #boot .pct { margin-top: 12px; font-size: 11px; letter-spacing: .18em; color: var(--dim); font-variant-numeric: tabular-nums; }
 
@@ -84,13 +84,13 @@
   <div class="en">WHEN THE LIGHT MOVES, THE ROOM TAKES ANOTHER BREATH.</div>
 </div>
 
-<div class="ui corner-bl tiny">拖拽旋转 · 滚动推进故事 · Shift + 滚轮缩放 · R 回正</div>
+<div class="ui corner-bl tiny">拖拽旋转 · 滚轮推近／拉远 · Shift + 滚轮缩放 · R 回正</div>
 <div class="ui corner-br tiny">施俊妍 · 数字媒体艺术 · 2026</div>
 <div id="hint">SCROLL</div>
 
 <script type="importmap">
 { "imports": { "three": "./three.module.js" } }
 </script>
-<script type="module" src="./stage.js?v=2cc5b2b"></script>
+<script type="module" src="./stage.js?v=b828ce2"></script>
 </body>
 </html>
