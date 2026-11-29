@@ -25,8 +25,8 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x141726);
-scene.fog = new THREE.Fog(0x141726, 12, 26);
+scene.background = new THREE.Color(0xf8f8fb);
+scene.fog = new THREE.Fog(0xf8f8fb, 12, 26);
 
 const camera = new THREE.PerspectiveCamera(33, window.innerWidth / window.innerHeight, 0.1, 120);
 
@@ -53,7 +53,7 @@ const rim = new THREE.DirectionalLight(0xffffff, 0.0);
 rim.position.set(0, 2.4, -7);
 scene.add(rim);
 
-scene.add(new THREE.HemisphereLight(0x818aa8, 0x3c3448, 0.9));
+scene.add(new THREE.HemisphereLight(0xf0f2ff, 0xc7c2cd, 1.35));
 
 /* ---------------- 展台 ---------------- */
 
@@ -62,7 +62,7 @@ scene.add(stage);
 
 const floorGeo = new THREE.CircleGeometry(9, 64);
 const floorMat = new THREE.MeshStandardMaterial({
-  color: 0x171b2a, roughness: 0.92, metalness: 0.05
+  color: 0xe5e6ed, roughness: 0.92, metalness: 0.05
 });
 const floor = new THREE.Mesh(floorGeo, floorMat);
 floor.rotation.x = -Math.PI / 2;
@@ -213,7 +213,7 @@ function updateProgress() {
   warm.intensity = 5 + 8.5 * ease;
   rim.intensity = 1.15 * ease;
   key.color.lerpColors(new THREE.Color(0xcbd8ff), new THREE.Color(0xe9d9fa), ease);
-  ringMat.opacity = 0.18 + 0.15 * ease;
+  ringMat.opacity = 0.13 + 0.10 * ease;
   ringMat.color.lerpColors(new THREE.Color(0x6f8aa3), new THREE.Color(0xd8a06a), ease);
 
   act1.style.opacity = String(Math.max(0, 1 - progress * 2.4));
@@ -237,9 +237,9 @@ function tick() {
     state.vTheta *= 0.94;
   }
 
-  const push = 1 - 0.19 * progress;
+  const push = 1 - 0.43 * progress;
   const portraitFit = Math.max(1, 1.25 / camera.aspect);
-  target.set(0.21 * progress, 1.38 - 0.12 * progress, 0.36 * progress);
+  target.set(0.08 * progress, 1.38 - 0.40 * progress, 0.42 * progress);
   state.radius += (state.targetRadius * push * portraitFit - state.radius) * Math.min(1, dt * 5);
 
   const sp = Math.sin(state.phi);
