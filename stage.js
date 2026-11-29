@@ -96,6 +96,8 @@ loader.load(
         o.receiveShadow = true;
         if (o.material) o.material.envMapIntensity = 0.6;
       }
+      /* 隐藏模型自带的地板板条，改用暗色展台 */
+      if (/^Floor[_ ]?board/i.test(o.name || '')) o.visible = false;
     });
 
     const box = new THREE.Box3().setFromObject(model);
