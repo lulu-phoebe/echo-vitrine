@@ -120,7 +120,7 @@ loader.load(
 
     fitRadius = Math.max(6.4, (box2.max.y - box2.min.y) * 2.6);
     const width = box2.max.x - box2.min.x + 0.58;
-    const depth = box2.max.z - box2.min.z + 0.72;
+    const depth = Math.min(box2.max.z - box2.min.z + 0.72, width * 0.66);
     const layers = [
       { width: width + 0.12, depth: depth + 0.12, height: 0.10, y: -0.28, color: 0x777f92 },
       { width, depth, height: 0.24, y: -0.11, color: 0xddd3c7 }
@@ -129,7 +129,7 @@ loader.load(
       const geometry = new THREE.BoxGeometry(layer.width, layer.height, layer.depth);
       const material = new THREE.MeshStandardMaterial({ color: layer.color, roughness: 0.78 });
       const base = new THREE.Mesh(geometry, material);
-      base.position.y = layer.y;
+      base.position.set(0, layer.y, -0.24);
       base.castShadow = base.receiveShadow = true;
       stage.add(base);
     }
@@ -251,7 +251,7 @@ function tick() {
 
   const push = 1 - 0.43 * progress;
   const portraitFit = Math.max(1, 1.25 / camera.aspect);
-  target.set(0.08 * progress, 1.12 - 0.11 * progress, 0.42 * progress);
+  target.set(0.08 * progress, 0.86 + 0.15 * progress, 0.42 * progress);
   state.radius += (state.targetRadius * push * portraitFit - state.radius) * Math.min(1, dt * 5);
 
   const sp = Math.sin(state.phi);
