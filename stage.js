@@ -15,7 +15,7 @@ const hint = document.getElementById('hint');
 
 if (new URLSearchParams(location.search).has('noboot')) boot.style.display = 'none';
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -25,8 +25,6 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xc7b299);
-scene.fog = new THREE.Fog(0xc7b299, 12, 26);
 
 const camera = new THREE.PerspectiveCamera(33, window.innerWidth / window.innerHeight, 0.1, 120);
 
@@ -61,12 +59,10 @@ const stage = new THREE.Group();
 scene.add(stage);
 
 const floorGeo = new THREE.CircleGeometry(48, 96);
-const floorMat = new THREE.MeshStandardMaterial({
-  color: 0xc6b399, roughness: 0.92, metalness: 0.05
-});
+const floorMat = new THREE.ShadowMaterial({ opacity: 0.17 });
 const floor = new THREE.Mesh(floorGeo, floorMat);
 floor.rotation.x = -Math.PI / 2;
-floor.position.y = -0.331;
+floor.position.y = -0.115;
 floor.receiveShadow = true;
 stage.add(floor);
 
@@ -112,11 +108,11 @@ loader.load(
     holder.add(model);
 
     fitRadius = Math.max(6.4, (box2.max.y - box2.min.y) * 2.6);
-    const width = box2.max.x - box2.min.x + 0.58;
-    const depth = Math.min(box2.max.z - box2.min.z + 0.72, width * 0.66);
+    const width = box2.max.x - box2.min.x + 0.24;
+    const depth = Math.min(box2.max.z - box2.min.z + 0.72, width * 0.57);
     const layers = [
-      { width: width + 0.12, depth: depth + 0.12, height: 0.10, y: -0.28, color: 0x7d684e },
-      { width, depth, height: 0.24, y: -0.11, color: 0x637589 }
+      { width: width + 0.12, depth: depth + 0.12, height: 0.035, y: -0.0975, color: 0x80899b },
+      { width, depth, height: 0.09, y: -0.035, color: 0xadb6c4 }
     ];
     for (const layer of layers) {
       const geometry = new THREE.BoxGeometry(layer.width, layer.height, layer.depth);
@@ -127,28 +123,6 @@ loader.load(
       stage.add(base);
     }
 
-    const label = document.createElement('canvas');
-    label.width = 512;
-    label.height = 96;
-    const ink = label.getContext('2d');
-    ink.fillStyle = '#d1b184';
-    ink.fillRect(0, 0, 512, 96);
-    ink.strokeStyle = '#705537';
-    ink.lineWidth = 2;
-    ink.strokeRect(8, 8, 496, 80);
-    ink.fillStyle = '#35291f';
-    ink.textAlign = 'center';
-    ink.textBaseline = 'middle';
-    ink.font = '27px Georgia, serif';
-    ink.fillText('A DESK THAT KEPT ONE AFTERNOON', 256, 49);
-    const texture = new THREE.CanvasTexture(label);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    const plaque = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.92, 0.1725),
-      new THREE.MeshBasicMaterial({ map: texture })
-    );
-    plaque.position.set(0, -0.11, depth / 2 - 0.238);
-    stage.add(plaque);
 
     bootPct.textContent = '100%';
     boot.classList.add('done');
@@ -172,7 +146,7 @@ loader.load(
 
 /* ---------------- 轨道控制（手写，不引 OrbitControls） ---------------- */
 
-const HOME = { theta: -0.16, phi: 1.28, radius: 7.15 };
+const HOME = { theta: -0.12, phi: 1.24, radius: 7.65 };
 const state = {
   ...HOME,
   targetRadius: HOME.radius,
@@ -265,7 +239,7 @@ function tick() {
 
   const push = 1 - 0.43 * progress;
   const portraitFit = Math.max(1, 1.25 / camera.aspect);
-  target.set(0.08 * progress, 0.86 + 0.15 * progress, 0.42 * progress);
+  target.set(0.08 * progress, 1.00 + 0.01 * progress, 0.42 * progress);
   state.radius += (state.targetRadius * push * portraitFit - state.radius) * Math.min(1, dt * 5);
 
   const sp = Math.sin(state.phi);
