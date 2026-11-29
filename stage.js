@@ -55,6 +55,16 @@ scene.add(new THREE.HemisphereLight(0xffeacb, 0xb59c89, 1.0));
 
 /* ---------------- 展台 ---------------- */
 
+const dots = Array.from({ length: 96 }, () => new THREE.Vector3(
+  (Math.random() - 0.5) * 3.1, 0.7 + Math.random() * 1.7, 0.1 + Math.random() * 1.45
+));
+const dustGeometry = new THREE.BufferGeometry().setFromPoints(dots);
+const dustMaterial = new THREE.PointsMaterial({
+  size: 0.028, color: 0x97bfff, transparent: true, opacity: 0.8, depthWrite: false
+});
+const dust = new THREE.Points(dustGeometry, dustMaterial);
+scene.add(dust);
+
 const stage = new THREE.Group();
 scene.add(stage);
 
@@ -190,8 +200,13 @@ canvas.addEventListener('pointercancel', endDrag);
 canvas.addEventListener('pointerleave', endDrag);
 
 canvas.addEventListener('wheel', (e) => {
-  if (!e.shiftKey) return;
+  if (e.ctrlKey) return;
   e.preventDefault();
+  if (!e.shiftKey) {
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
+    window.scrollBy(0, e.deltaY * unit * 2.2);
+    return;
+  }
   state.targetRadius = THREE.MathUtils.clamp(state.targetRadius + e.deltaY * 0.0045, fitRadius * 0.62, fitRadius * 1.5);
 }, { passive: false });
 
@@ -218,14 +233,15 @@ function updateProgress() {
   progress = forceP !== null ? THREE.MathUtils.clamp(parseFloat(forceP) || 0, 0, 1) : THREE.MathUtils.clamp(window.scrollY / max, 0, 1);
   const ease = THREE.MathUtils.smoothstep(progress, 0.06, 0.9);
 
-  key.intensity = 2.6 - 0.75 * ease;
+  key.intensity = 2.9 - 1.65 * ease;
   fill.intensity = 1.02 - 0.22 * ease;
-  warm.intensity = 8 + 11 * ease;
+  warm.intensity = 2 + 33 * ease;
   rim.intensity = 1.15 * ease;
-  key.color.lerpColors(new THREE.Color(0xcbd8ff), new THREE.Color(0xe9d9fa), ease);
+  key.color.lerpColors(new THREE.Color(0xb8d2ff), new THREE.Color(0xffc995), ease);
 
   act1.style.opacity = String(Math.max(0, 1 - progress * 2.4));
-  act2.style.opacity = String(ease);
+  dustMaterial.color.setRGB(0.32 + 0.68 * ease, 0.55 + 0.18 * ease, 1 - 0.68 * ease);
+  act2.style.opacity = String(THREE.MathUtils.smoothstep(progress, 0.22, 0.57));
   hint.style.opacity = String(Math.max(0, 1 - progress * 3));
 }
 window.addEventListener('scroll', updateProgress, { passive: true });
@@ -257,6 +273,14 @@ function tick() {
   );
   camera.lookAt(target);
 
+  const positions = dustGeometry.attributes.position;
+  for (let n = 0; n < dots.length; n++) {
+    const point = dots[n];
+    const phase = clock.elapsedTime * 0.7 + n * 1.73;
+    positions.setXYZ(n, point.x + Math.sin(phase) * 0.13,
+      point.y + Math.cos(phase * 0.8) * 0.12, point.z);
+  }
+  positions.needsUpdate = true;
   renderer.render(scene, camera);
   requestAnimationFrame(tick);
 }
