@@ -25,14 +25,14 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xf8f8fb);
-scene.fog = new THREE.Fog(0xf8f8fb, 12, 26);
+scene.background = new THREE.Color(0xc7b299);
+scene.fog = new THREE.Fog(0xc7b299, 12, 26);
 
 const camera = new THREE.PerspectiveCamera(33, window.innerWidth / window.innerHeight, 0.1, 120);
 
 /* ---------------- 灯光：冷 → 暖 两套 ---------------- */
 
-const key = new THREE.DirectionalLight(0xcbd8ff, 2.6);
+const key = new THREE.DirectionalLight(0xdfebff, 2.3);
 key.position.set(-3.8, 6.5, 4.8);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
@@ -41,7 +41,7 @@ key.shadow.camera.far = 30;
 key.shadow.bias = -0.0008;
 scene.add(key);
 
-const fill = new THREE.DirectionalLight(0xb9adf0, 1.0);
+const fill = new THREE.DirectionalLight(0xc2cfff, 0.72);
 fill.position.set(4.5, 3.2, 4.0);
 scene.add(fill);
 
@@ -53,29 +53,22 @@ const rim = new THREE.DirectionalLight(0xffffff, 0.0);
 rim.position.set(0, 2.4, -7);
 scene.add(rim);
 
-scene.add(new THREE.HemisphereLight(0xf0f2ff, 0xc7c2cd, 1.35));
+scene.add(new THREE.HemisphereLight(0xffeacb, 0xb59c89, 1.0));
 
 /* ---------------- 展台 ---------------- */
 
 const stage = new THREE.Group();
 scene.add(stage);
 
-const floorGeo = new THREE.CircleGeometry(9, 64);
+const floorGeo = new THREE.CircleGeometry(48, 96);
 const floorMat = new THREE.MeshStandardMaterial({
-  color: 0xe5e6ed, roughness: 0.92, metalness: 0.05
+  color: 0xc6b399, roughness: 0.92, metalness: 0.05
 });
 const floor = new THREE.Mesh(floorGeo, floorMat);
 floor.rotation.x = -Math.PI / 2;
 floor.position.y = -0.331;
 floor.receiveShadow = true;
 stage.add(floor);
-
-const ringGeo = new THREE.RingGeometry(2.35, 2.42, 96);
-const ringMat = new THREE.MeshBasicMaterial({ color: 0x6f8aa3, transparent: true, opacity: 0.28, side: THREE.DoubleSide });
-const ring = new THREE.Mesh(ringGeo, ringMat);
-ring.rotation.x = -Math.PI / 2;
-ring.position.y = 0.02;
-
 
 /* ---------------- 载入模型 ---------------- */
 
@@ -122,8 +115,8 @@ loader.load(
     const width = box2.max.x - box2.min.x + 0.58;
     const depth = Math.min(box2.max.z - box2.min.z + 0.72, width * 0.66);
     const layers = [
-      { width: width + 0.12, depth: depth + 0.12, height: 0.10, y: -0.28, color: 0x777f92 },
-      { width, depth, height: 0.24, y: -0.11, color: 0xddd3c7 }
+      { width: width + 0.12, depth: depth + 0.12, height: 0.10, y: -0.28, color: 0x7d684e },
+      { width, depth, height: 0.24, y: -0.11, color: 0x637589 }
     ];
     for (const layer of layers) {
       const geometry = new THREE.BoxGeometry(layer.width, layer.height, layer.depth);
@@ -133,6 +126,29 @@ loader.load(
       base.castShadow = base.receiveShadow = true;
       stage.add(base);
     }
+
+    const label = document.createElement('canvas');
+    label.width = 512;
+    label.height = 96;
+    const ink = label.getContext('2d');
+    ink.fillStyle = '#d1b184';
+    ink.fillRect(0, 0, 512, 96);
+    ink.strokeStyle = '#705537';
+    ink.lineWidth = 2;
+    ink.strokeRect(8, 8, 496, 80);
+    ink.fillStyle = '#35291f';
+    ink.textAlign = 'center';
+    ink.textBaseline = 'middle';
+    ink.font = '27px Georgia, serif';
+    ink.fillText('A DESK THAT KEPT ONE AFTERNOON', 256, 49);
+    const texture = new THREE.CanvasTexture(label);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const plaque = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.92, 0.1725),
+      new THREE.MeshBasicMaterial({ map: texture })
+    );
+    plaque.position.set(0, -0.11, depth / 2 - 0.238);
+    stage.add(plaque);
 
     bootPct.textContent = '100%';
     boot.classList.add('done');
@@ -223,11 +239,9 @@ function updateProgress() {
 
   key.intensity = 2.6 - 0.75 * ease;
   fill.intensity = 1.02 - 0.22 * ease;
-  warm.intensity = 5 + 8.5 * ease;
+  warm.intensity = 8 + 11 * ease;
   rim.intensity = 1.15 * ease;
   key.color.lerpColors(new THREE.Color(0xcbd8ff), new THREE.Color(0xe9d9fa), ease);
-  ringMat.opacity = 0.13 + 0.10 * ease;
-  ringMat.color.lerpColors(new THREE.Color(0x6f8aa3), new THREE.Color(0xd8a06a), ease);
 
   act1.style.opacity = String(Math.max(0, 1 - progress * 2.4));
   act2.style.opacity = String(ease);
