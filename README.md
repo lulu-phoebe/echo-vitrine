@@ -10,7 +10,7 @@
 
 - **拖拽**：绕模型旋转（带惯性，松手后缓慢滑行）
 - **滚轮**：推近 / 拉远（限制在合理范围，不会穿模）
-- **滚动页面**：灯光从冷白切换成暖橘，相机同时推近 16%——这是要求里的"一次叙事变化"
+- **滚动页面**：灯光从冷白切换成暖橘，相机随滚动推近——这是要求里的"一次叙事变化"
 - **装载**：模型 6.82MB，载入时显示百分比与进度条
 
 ---
@@ -20,11 +20,11 @@
 | 要求 | 完成 |
 |---|---|
 | 模型可鼠标拖拽旋转、滚轮缩放 | ✅ 手写轨道控制（球坐标 + 阻尼） |
-| ≥1 组氛围设计（灯光颜色 / 环境贴图 / 背景粒子） | ✅ 四灯布光（主光 / 补光 / 暖点光 / 轮廓光）+ 展台 + 地面光圈 |
-| 页面滚动时发生一次叙事变化 | ✅ 冷白 → 暖橘，相机推近，文字与光圈同步变化 |
+| ≥1 组氛围设计（灯光颜色 / 环境贴图 / 背景粒子） | ✅ 四灯布光（主光 / 补光 / 暖点光 / 轮廓光）+ 展台 |
+| 页面滚动时发生一次叙事变化 | ✅ 冷白 → 暖橘，相机推近，文字同步切换 |
 | 加载有进度提示 | ✅ 百分比 + 细线进度条 |
 | 模型 <10MB | ✅ 6.82MB |
-| 部署上线 | ⬜ 待部署 |
+| 部署上线 | ✅ [GitHub Pages](https://lulu-phoebe.github.io/echo-vitrine/) |
 
 ---
 
@@ -35,8 +35,8 @@
 | 渲染 | WebGLRenderer + ACESFilmic 色调映射 + PCFSoft 阴影 |
 | 相机 | PerspectiveCamera 33°，球坐标驱动，阻尼 0.94 |
 | 灯光 | DirectionalLight（主）+ DirectionalLight（补）+ PointLight（暖）+ DirectionalLight（轮廓）+ HemisphereLight |
-| 叙事 | `progress = scrollY / (scrollHeight - innerHeight)`，0–0.5 保持不变，0.5–0.85 缓动过渡 |
-| 模型处理 | 载入后 `Box3` 归一化：缩放至最大边 4.6，居中并落在 y=0 |
+| 叙事 | `progress = scrollY / (scrollHeight - innerHeight)`，随页面进度缓动过渡 |
+| 模型处理 | 载入后 `Box3` 归一化：缩放至最大边 4.6，居中并将可见模型落在台面上 |
 | 依赖 | three.module.js + GLTFLoader + BufferGeometryUtils（全部本地，无 CDN） |
 
 ---
@@ -71,7 +71,7 @@ python -m http.server 8138
 
 ## 六、部署
 
-新建仓库 `echo-vitrine`，推上去，开 Pages（main / root），得到
+本项目通过 GitHub Pages（main / root）发布：
 `https://lulu-phoebe.github.io/echo-vitrine/`。
 
 ---
